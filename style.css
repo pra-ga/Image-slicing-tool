@@ -7,6 +7,11 @@
   --input-bg: #09090b;
 }
 
+/* 1. Universal Box-Sizing Fix */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   background: var(--bg);
@@ -20,17 +25,23 @@ body {
 /* Container Expansion */
 .container {
   width: 100%;
-  max-width: 1280px; /* Expanded width to accommodate two full columns */
+  max-width: 1280px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 2rem;
 }
 
+h1 { 
+  margin-top: 0; 
+  font-size: 1.5rem; 
+  text-align: center; 
+}
+
 /* Two-Column Grid Workspace */
 .workspace {
   display: grid;
-  grid-template-columns: 1fr 380px; /* Flexible preview on left, fixed 380px controls on right */
+  grid-template-columns: 1fr 380px;
   gap: 2rem;
   align-items: start;
 }
@@ -39,7 +50,7 @@ body {
 .preview-column {
   display: flex;
   flex-direction: column;
-  min-width: 0; /* Prevents canvas from overflowing grid column */
+  min-width: 0;
 }
 
 .controls-column {
@@ -47,30 +58,29 @@ body {
   padding: 1.25rem;
   border: 1px solid var(--border);
   border-radius: 8px;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden; /* Hard boundary constraint */
 }
 
 .controls-form {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 1rem;
+  width: 100%;
 }
 
-h1 { margin-top: 0; font-size: 1.5rem; text-align: center; }
-
-.controls-form {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+.full-width {
+  grid-column: 1 / -1;
+  width: 100%;
 }
-
-.full-width { grid-column: span 2; }
 
 .input-subgroup {
-  grid-column: span 2;
+  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 1rem;
+  width: 100%;
 }
 
 .hidden { display: none !important; }
@@ -79,45 +89,66 @@ h1 { margin-top: 0; font-size: 1.5rem; text-align: center; }
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  width: 100%;
+  min-width: 0; /* Prevents flex children from pushing grid boundaries */
 }
 
-label { font-size: 0.875rem; color: #a1a1aa; }
+label { 
+  font-size: 0.875rem; 
+  color: #a1a1aa; 
+}
 
-input[type="number"], input[type="file"], input[type="color"] {
+/* Inputs & Form Elements Containment */
+input[type="number"], 
+input[type="file"], 
+input[type="color"],
+select.param-input {
   background: var(--input-bg);
   border: 1px solid var(--border);
   color: var(--text);
   padding: 0.6rem;
   border-radius: 6px;
+  width: 100%;
+  max-width: 100%;
+}
+
+input[type="file"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 input[type="color"] {
   height: 42px;
   cursor: pointer;
   padding: 0.2rem;
-  width: 100%;
 }
 
-/* Segmented Control Styling */
+/* Segmented Control Fix */
 .segmented-control {
   display: flex;
   background: var(--input-bg);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 3px;
+  width: 100%;
 }
 
 .segmented-control input[type="radio"] { display: none; }
 
 .segmented-control label {
-  flex: 1;
+  flex: 1 1 0; /* Force equal shrinking and growing */
+  min-width: 0;
   text-align: center;
-  padding: 0.5rem;
-  font-size: 0.875rem;
+  padding: 0.5rem 0.25rem;
+  font-size: 0.8125rem;
   color: var(--text);
   cursor: pointer;
   border-radius: 4px;
   transition: background 0.2s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .segmented-control input[type="radio"]:checked + label {
@@ -126,14 +157,16 @@ input[type="color"] {
   font-weight: 600;
 }
 
-/* Radio Group */
+/* Radio Group Fix */
 .radio-group {
   display: flex;
-  gap: 1.5rem;
+  gap: 1rem;
   background: var(--input-bg);
   padding: 0.6rem;
   border: 1px solid var(--border);
   border-radius: 6px;
+  width: 100%;
+  flex-wrap: wrap; /* Allows wrap if panel is narrow */
 }
 
 .radio-group label {
@@ -142,6 +175,7 @@ input[type="color"] {
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  font-size: 0.875rem;
 }
 
 .checkbox-group {
@@ -150,19 +184,8 @@ input[type="color"] {
   gap: 0.5rem;
 }
 
-/* Select Input Styling */
-select.param-input {
-  background: var(--input-bg);
-  border: 1px solid var(--border);
-  color: var(--text);
-  padding: 0.6rem;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
 /* Preview Header & Zoom Toolbar */
 .preview-header {
-  margin-top: 1.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -240,7 +263,6 @@ button:hover:not(:disabled) { opacity: 0.9; }
 }
 
 canvas {
-  /* Remove max-width: 100% so CSS zoom scaling works seamlessly */
   max-width: none !important;
   height: auto;
   display: block;
@@ -252,6 +274,6 @@ canvas {
 /* Responsive Fallback for Smaller Screens */
 @media (max-width: 900px) {
   .workspace {
-    grid-template-columns: 1fr; /* Stacks preview on top, controls on bottom on mobile */
+    grid-template-columns: 1fr;
   }
 }
