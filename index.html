@@ -11,119 +11,128 @@
 </head>
 <body>
 
-<div class="container">
-  <h1>Image & Spritesheet Grid Slicer</h1>
+<!-- Main Workspace Container -->
+<div class="workspace">
 
-  <div class="controls-form">
-    <!-- File Upload -->
-    <div class="field-group full-width">
-      <label for="imageInput">Upload Image / Spritesheet</label>
-      <input type="file" id="imageInput" accept="image/*">
-    </div>
-
-    <!-- Segmented Control Mode Switcher -->
-    <div class="field-group full-width">
-      <label>Slicing Mode</label>
-      <div class="segmented-control">
-        <input type="radio" id="modeGrid" name="slicingMode" value="grid" checked>
-        <label for="modeGrid">Rows & Columns</label>
-
-        <input type="radio" id="modePixels" name="slicingMode" value="pixels">
-        <label for="modePixels">Fixed Tile Size (Px)</label>
+  <!-- Left Column: Preview Area -->
+  <div class="preview-column">
+    <div class="preview-header">
+      <span>Preview</span>
+      <div class="zoom-toolbar">
+        <button type="button" id="zoomOutBtn" title="Zoom Out">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </button>
+        <span id="zoomLevel">100%</span>
+        <button type="button" id="zoomInBtn" title="Zoom In">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </button>
+        <button type="button" id="zoomFitBtn" title="Fit to Viewport">Fit</button>
+        <button type="button" id="zoom100Btn" title="Actual Size (100%)">1:1</button>
       </div>
     </div>
 
-    <!-- Mode A Inputs: Rows/Cols -->
-    <div id="gridModeInputs" class="input-subgroup">
+    <div class="preview-container" id="previewViewport">
+      <canvas id="previewCanvas"></canvas>
+    </div>
+    
+    <div id="status">Upload an image to start</div>
+  </div>
+
+  <!-- Right Column: Controls Area -->
+  <div class="controls-column">
+    <div class="controls-form">
+      <!-- File Upload -->
+      <div class="field-group full-width">
+        <label for="imageInput">Upload Image / Spritesheet</label>
+        <input type="file" id="imageInput" accept="image/*">
+      </div>
+
+      <!-- Segmented Control Mode Switcher -->
+      <div class="field-group full-width">
+        <label>Slicing Mode</label>
+        <div class="segmented-control">
+          <input type="radio" id="modeGrid" name="slicingMode" value="grid" checked>
+          <label for="modeGrid">Rows & Columns</label>
+
+          <input type="radio" id="modePixels" name="slicingMode" value="pixels">
+          <label for="modePixels">Fixed Tile Size (Px)</label>
+        </div>
+      </div>
+
+      <!-- Mode A Inputs: Rows/Cols -->
+      <div id="gridModeInputs" class="input-subgroup">
+        <div class="field-group">
+          <label for="rows">Rows</label>
+          <input type="number" id="rows" value="2" min="1" class="param-input">
+        </div>
+        <div class="field-group">
+          <label for="cols">Columns</label>
+          <input type="number" id="cols" value="2" min="1" class="param-input">
+        </div>
+      </div>
+
+      <!-- Mode B Inputs: Fixed Pixel Dimensions -->
+      <div id="pixelModeInputs" class="input-subgroup hidden">
+        <div class="field-group">
+          <label for="tileWidth">Tile Width (px)</label>
+          <input type="number" id="tileWidth" value="32" min="1" class="param-input">
+        </div>
+        <div class="field-group">
+          <label for="tileHeight">Tile Height (px)</label>
+          <input type="number" id="tileHeight" value="32" min="1" class="param-input">
+        </div>
+      </div>
+
+      <!-- Spacing Controls -->
       <div class="field-group">
-        <label for="rows">Rows</label>
-        <input type="number" id="rows" value="2" min="1" class="param-input">
+        <label for="margin">Outer Margin (px)</label>
+        <input type="number" id="margin" value="0" min="0" class="param-input">
       </div>
+
       <div class="field-group">
-        <label for="cols">Columns</label>
-        <input type="number" id="cols" value="2" min="1" class="param-input">
+        <label for="padding">Gap / Padding (px)</label>
+        <input type="number" id="padding" value="0" min="0" class="param-input">
       </div>
-    </div>
 
-    <!-- Mode B Inputs: Fixed Pixel Dimensions -->
-    <div id="pixelModeInputs" class="input-subgroup hidden">
-      <div class="field-group">
-        <label for="tileWidth">Tile Width (px)</label>
-        <input type="number" id="tileWidth" value="32" min="1" class="param-input">
+      <!-- Export Format Selector -->
+      <div class="field-group full-width">
+        <label>Export Format</label>
+        <div class="radio-group">
+          <label><input type="radio" name="exportFormat" value="image/png" checked> PNG</label>
+          <label><input type="radio" name="exportFormat" value="image/webp"> WEBP</label>
+          <label><input type="radio" name="exportFormat" value="image/jpeg"> JPEG</label>
+        </div>
       </div>
-      <div class="field-group">
-        <label for="tileHeight">Tile Height (px)</label>
-        <input type="number" id="tileHeight" value="32" min="1" class="param-input">
+
+      <!-- Zero-Padding Config -->
+      <div class="field-group full-width">
+        <label for="padDigits">Index Padding</label>
+        <select id="padDigits" class="param-input">
+          <option value="1">No Padding (1, 2, 3...)</option>
+          <option value="2" selected>2 Digits (01, 02, 03...)</option>
+          <option value="3">3 Digits (001, 002, 003...)</option>
+          <option value="4">4 Digits (0001, 0002, 0003...)</option>
+        </select>
       </div>
-    </div>
 
-    <!-- Spacing Controls -->
-    <div class="field-group">
-      <label for="margin">Outer Margin (px)</label>
-      <input type="number" id="margin" value="0" min="0" class="param-input">
-    </div>
-
-    <div class="field-group">
-      <label for="padding">Gap / Padding (px)</label>
-      <input type="number" id="padding" value="0" min="0" class="param-input">
-    </div>
-
-    <!-- Export Format Selector -->
-    <div class="field-group full-width">
-      <label>Export Format</label>
-      <div class="radio-group">
-        <label><input type="radio" name="exportFormat" value="image/png" checked> PNG</label>
-        <label><input type="radio" name="exportFormat" value="image/webp"> WEBP</label>
-        <label><input type="radio" name="exportFormat" value="image/jpeg"> JPEG</label>
+      <!-- Styling Controls -->
+      <div class="field-group full-width">
+        <label for="gridColor">Gridline Color</label>
+        <input type="color" id="gridColor" value="#FF00FF" class="param-input">
       </div>
-    </div>
 
-    <!-- Zero-Padding Config -->
-    <div class="field-group full-width">
-      <label for="padDigits">Index Padding (e.g., tile_001 vs tile_1)</label>
-      <select id="padDigits" class="param-input">
-        <option value="1">No Padding (1, 2, 3...)</option>
-        <option value="2" selected>2 Digits (01, 02, 03...)</option>
-        <option value="3">3 Digits (001, 002, 003...)</option>
-        <option value="4">4 Digits (0001, 0002, 0003...)</option>
-      </select>
-    </div>
+      <!-- Checkbox Option -->
+      <div class="checkbox-group full-width">
+        <input type="checkbox" id="skipEmpty">
+        <label for="skipEmpty">Skip 100% transparent tiles</label>
+      </div>
 
-    <!-- Styling Controls -->
-    <div class="field-group full-width">
-      <label for="gridColor">Gridline Color</label>
-      <input type="color" id="gridColor" value="#FF00FF" class="param-input">
-    </div>
-
-    <!-- Checkbox Option -->
-    <div class="checkbox-group full-width">
-      <input type="checkbox" id="skipEmpty">
-      <label for="skipEmpty">Skip 100% transparent tiles</label>
+      <div class="full-width">
+        <button id="sliceBtn" disabled>Slice & Download ZIP</button>
+      </div>
     </div>
   </div>
 
-  <button id="sliceBtn" disabled>Slice & Download ZIP</button>
-  <div id="status">Upload an image to start</div>
-
-  <!-- Preview Header with Zoom Toolbar -->
-  <div class="preview-header">
-    <span>Preview</span>
-    <div class="zoom-toolbar">
-      <button type="button" id="zoomOutBtn" title="Zoom Out">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-      </button>
-      <span id="zoomLevel">100%</span>
-      <button type="button" id="zoomInBtn" title="Zoom In">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-      </button>
-      <button type="button" id="zoomFitBtn" title="Fit to Viewport">Fit</button>
-      <button type="button" id="zoom100Btn" title="Actual Size (100%)">1:1</button>
-    </div>
-  </div>
-
-  <div class="preview-container" id="previewViewport">
-    <canvas id="previewCanvas"></canvas>
-  </div>
 </div>
 
 <script src="script.js"></script>
